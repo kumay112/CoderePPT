@@ -5,14 +5,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-class Question {
-    final String type;
+abstract class Question {
     protected final String prompt;
     protected final String answer;
     protected final int points;
 
-    Question(String type, String prompt, String answer, int points) {
-        this.type = type;
+    Question(String prompt, String answer, int points) {
         this.prompt = prompt;
         this.answer = answer;
         this.points = points;
@@ -20,6 +18,68 @@ class Question {
 
     int points() {
         return points;
+    }
+
+    abstract int score(String response);
+}
+
+class MultipleChoiceQuestion extends Question {
+    MultipleChoiceQuestion(String prompt, String answer, int points) {
+        super(prompt, answer, points);
+    }
+
+    @Override
+    int score(String response) {
+        if (response == null) {
+            return 0;
+        }
+        return response.equalsIgnoreCase(answer) ? points : 0;
+    }
+}
+
+class TrueFalseQuestion extends Question {
+    TrueFalseQuestion(String prompt, String answer, int points) {
+        super(prompt, answer, points);
+    }
+
+    @Override
+    int score(String response) {
+        if (response == null) {
+            return 0;
+        }
+        return response.equalsIgnoreCase(answer) ? points : 0;
+    }
+}
+
+class ShortAnswerQuestion extends Question {
+    ShortAnswerQuestion(String prompt, String answer, int points) {
+        super(prompt, answer, points);
+    }
+
+    @Override
+    int score(String response) {
+        if (response == null) {
+            return 0;
+        }
+        return response.trim().equalsIgnoreCase(answer.trim()) ? points : 0;
+    }
+}
+
+class MultiSelectQuestion extends Question {
+    MultiSelectQuestion(String prompt, String answer, int points) {
+        super(prompt, answer, points);
+    }
+
+    @Override
+    int score(String response) {
+        if (response == null) {
+            return 0;
+        }
+        String[] want = answer.split(",");
+        String[] got = response.split(",");
+        Arrays.sort(want);
+        Arrays.sort(got);
+        return Arrays.equals(want, got) ? points : 0;
     }
 }
 
@@ -49,19 +109,7 @@ public class Grader {
         for (int i = 0; i < questions.size(); i++) {
             Question q = questions.get(i);
             String resp = i < sub.responses.size() ? sub.responses.get(i) : "";
-            if (q.type.equals("mc")) {
-                if (resp.equalsIgnoreCase(q.answer)) total += q.points();
-            } else if (q.type.equals("tf")) {
-                if (resp.equalsIgnoreCase(q.answer)) total += q.points();
-            } else if (q.type.equals("short")) {
-                if (resp.trim().equalsIgnoreCase(q.answer.trim())) total += q.points();
-            } else if (q.type.equals("multi")) {
-                String[] want = q.answer.split(",");
-                String[] got = resp.split(",");
-                Arrays.sort(want);
-                Arrays.sort(got);
-                if (Arrays.equals(want, got)) total += q.points();
-            }
+            total += q.score(resp);
         }
         return total;
     }
@@ -95,10 +143,11 @@ public class Grader {
 
     public static void main(String[] args) {
         Grader g = new Grader();
-        g.add(new Question("mc", "2+2?", "4", 10));
-        g.add(new Question("tf", "Java is OO?", "true", 5));
-        g.add(new Question("short", "Capital of France?", "Paris", 15));
-        g.add(new Question("multi", "Even numbers?", "2,4,6", 20));
+        g.add(new MultipleChoiceQuestion("2+2?", "4", 10));
+        g.add(new TrueFalseQuestion("Java is OO?", "true", 5));
+        g.add(new ShortAnswerQuestion("Capital of France?", "Paris", 15));
+        g.add(new MultiSelectQuestion("Even numbers?", "2,4,6", 20));
+
         System.out.println(g.report(new Submission("Ana", Arrays.asList("4", "true", "paris", "6,2,4"))));
         System.out.println(g.report(new Submission("Budi", Arrays.asList("3", "true", "London", "2,4"))));
     }

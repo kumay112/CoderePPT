@@ -13,17 +13,17 @@ class GraderCharacterizationTest {
 
     private Grader sampleGrader() {
         Grader grader = new Grader();
-        grader.add(new Question("mc", "2+2?", "4", 10));
-        grader.add(new Question("tf", "Java is OO?", "true", 5));
-        grader.add(new Question("short", "Capital of France?", "Paris", 15));
-        grader.add(new Question("multi", "Even numbers?", "2,4,6", 20));
+        grader.add(new MultipleChoiceQuestion("2+2?", "4", 10));
+        grader.add(new TrueFalseQuestion("Java is OO?", "true", 5));
+        grader.add(new ShortAnswerQuestion("Capital of France?", "Paris", 15));
+        grader.add(new MultiSelectQuestion("Even numbers?", "2,4,6", 20));
         return grader;
     }
 
     @Test
     void scoresMultipleChoiceCaseInsensitively() {
         Grader grader = new Grader();
-        grader.add(new Question("mc", "Letter?", "B", 10));
+        grader.add(new MultipleChoiceQuestion("Letter?", "B", 10));
 
         assertEquals(10, grader.score(new Submission("S1", List.of("B"))));
         assertEquals(10, grader.score(new Submission("S2", List.of("b"))));
@@ -33,7 +33,7 @@ class GraderCharacterizationTest {
     @Test
     void scoresTrueFalseCaseInsensitively() {
         Grader grader = new Grader();
-        grader.add(new Question("tf", "Java is OO?", "true", 5));
+        grader.add(new TrueFalseQuestion("Java is OO?", "true", 5));
 
         assertEquals(5, grader.score(new Submission("S1", List.of("true"))));
         assertEquals(5, grader.score(new Submission("S2", List.of("TRUE"))));
@@ -43,7 +43,7 @@ class GraderCharacterizationTest {
     @Test
     void scoresShortAnswerTrimmedAndCaseInsensitively() {
         Grader grader = new Grader();
-        grader.add(new Question("short", "Capital of France?", "  Paris  ", 15));
+        grader.add(new ShortAnswerQuestion("Capital of France?", "  Paris  ", 15));
 
         assertEquals(15, grader.score(new Submission("S1", List.of("Paris"))));
         assertEquals(15, grader.score(new Submission("S2", List.of("  paris  "))));
@@ -53,7 +53,7 @@ class GraderCharacterizationTest {
     @Test
     void scoresMultiSelectRegardlessOfOrderAndRequiresExactSet() {
         Grader grader = new Grader();
-        grader.add(new Question("multi", "Even numbers?", "2,4,6", 20));
+        grader.add(new MultiSelectQuestion("Even numbers?", "2,4,6", 20));
 
         assertEquals(20, grader.score(new Submission("SameOrder", List.of("2,4,6"))));
         assertEquals(20, grader.score(new Submission("DifferentOrder", List.of("6,2,4"))));
@@ -98,9 +98,9 @@ class GraderCharacterizationTest {
     })
     void assignsExpectedLetterGradeAtBoundaries(int earnedPoints, String expectedGrade) {
         Grader grader = new Grader();
-        grader.add(new Question("mc", "Boundary?", "ok", earnedPoints));
+        grader.add(new MultipleChoiceQuestion("Boundary?", "ok", earnedPoints));
         if (earnedPoints < 100) {
-            grader.add(new Question("mc", "Rest?", "ok", 100 - earnedPoints));
+            grader.add(new MultipleChoiceQuestion("Rest?", "ok", 100 - earnedPoints));
         }
 
         String report = grader.report(new Submission("Stu", List.of("ok", "wrong")));
@@ -112,5 +112,13 @@ class GraderCharacterizationTest {
         Grader grader = new Grader();
 
         assertEquals("Nobody: 0/0 (0.0%) -> F", grader.report(new Submission("Nobody", Collections.emptyList())));
+    }
+
+    @Test
+    void returnsZeroSafelyForNullResponses() {
+        assertEquals(0, new MultipleChoiceQuestion("2+2?", "4", 10).score(null));
+        assertEquals(0, new TrueFalseQuestion("OO?", "true", 5).score(null));
+        assertEquals(0, new ShortAnswerQuestion("Capital?", "Paris", 15).score(null));
+        assertEquals(0, new MultiSelectQuestion("Even?", "2,4,6", 20).score(null));
     }
 }
