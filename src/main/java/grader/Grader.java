@@ -1,3 +1,5 @@
+package grader;
+
 // Grader - legacy quiz/exam scoring.  javac Grader.java && java Grader
 import java.util.*;
 
