@@ -12,6 +12,10 @@ class Submission {
     Submission(String student, List<String> responses){ this.student=student; this.responses=responses; }
 }
 public class Grader {
+    private static final double GRADE_A_MIN = 85.0;
+    private static final double GRADE_B_MIN = 70.0;
+    private static final double GRADE_C_MIN = 60.0;
+
     List<Question> questions = new ArrayList<>();
     void add(Question q){ questions.add(q); }
     int score(Submission sub) {
@@ -39,9 +43,9 @@ public class Grader {
         int s = score(sub); int max = maxScore();
         double pct = max == 0 ? 0 : (s * 100.0 / max);
         String grade;
-        if (pct >= 85) grade = "A";
-        else if (pct >= 70) grade = "B";
-        else if (pct >= 60) grade = "C";
+        if (pct >= GRADE_A_MIN) grade = "A";
+        else if (pct >= GRADE_B_MIN) grade = "B";
+        else if (pct >= GRADE_C_MIN) grade = "C";
         else grade = "F";
         return sub.student + ": " + s + "/" + max + " (" + pct + "%) -> " + grade;
     }
