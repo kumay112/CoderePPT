@@ -39,14 +39,20 @@ public class Grader {
         for (Question q : questions) max += q.points;
         return max;
     }
+    private String toLetterGrade(double pct) {
+        if (pct >= GRADE_A_MIN) {
+            return "A";
+        } else if (pct >= GRADE_B_MIN) {
+            return "B";
+        } else if (pct >= GRADE_C_MIN) {
+            return "C";
+        }
+        return "F";
+    }
     String report(Submission sub) {
         int s = score(sub); int max = maxScore();
         double pct = max == 0 ? 0 : (s * 100.0 / max);
-        String grade;
-        if (pct >= GRADE_A_MIN) grade = "A";
-        else if (pct >= GRADE_B_MIN) grade = "B";
-        else if (pct >= GRADE_C_MIN) grade = "C";
-        else grade = "F";
+        String grade = toLetterGrade(pct);
         return sub.student + ": " + s + "/" + max + " (" + pct + "%) -> " + grade;
     }
     public static void main(String[] a) {
