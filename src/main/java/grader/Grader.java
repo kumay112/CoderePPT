@@ -1,97 +1,8 @@
 package grader;
 
-// Grader - legacy quiz/exam scoring.  javac Grader.java && java Grader
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-abstract class Question {
-    protected final String prompt;
-    protected final String answer;
-    protected final int points;
-
-    Question(String prompt, String answer, int points) {
-        this.prompt = prompt;
-        this.answer = answer;
-        this.points = points;
-    }
-
-    int points() {
-        return points;
-    }
-
-    abstract int score(String response);
-}
-
-class MultipleChoiceQuestion extends Question {
-    MultipleChoiceQuestion(String prompt, String answer, int points) {
-        super(prompt, answer, points);
-    }
-
-    @Override
-    int score(String response) {
-        if (response == null) {
-            return 0;
-        }
-        return response.equalsIgnoreCase(answer) ? points : 0;
-    }
-}
-
-class TrueFalseQuestion extends Question {
-    TrueFalseQuestion(String prompt, String answer, int points) {
-        super(prompt, answer, points);
-    }
-
-    @Override
-    int score(String response) {
-        if (response == null) {
-            return 0;
-        }
-        return response.equalsIgnoreCase(answer) ? points : 0;
-    }
-}
-
-class ShortAnswerQuestion extends Question {
-    ShortAnswerQuestion(String prompt, String answer, int points) {
-        super(prompt, answer, points);
-    }
-
-    @Override
-    int score(String response) {
-        if (response == null) {
-            return 0;
-        }
-        return response.trim().equalsIgnoreCase(answer.trim()) ? points : 0;
-    }
-}
-
-class MultiSelectQuestion extends Question {
-    MultiSelectQuestion(String prompt, String answer, int points) {
-        super(prompt, answer, points);
-    }
-
-    @Override
-    int score(String response) {
-        if (response == null) {
-            return 0;
-        }
-        String[] want = answer.split(",");
-        String[] got = response.split(",");
-        Arrays.sort(want);
-        Arrays.sort(got);
-        return Arrays.equals(want, got) ? points : 0;
-    }
-}
-
-class Submission {
-    final String student;
-    final List<String> responses;
-
-    Submission(String student, List<String> responses) {
-        this.student = student;
-        this.responses = responses;
-    }
-}
 
 public class Grader {
     private static final double GRADE_A_MIN = 85.0;
@@ -100,11 +11,11 @@ public class Grader {
 
     private final List<Question> questions = new ArrayList<>();
 
-    void add(Question q) {
+    public void add(Question q) {
         questions.add(q);
     }
 
-    int score(Submission sub) {
+    public int score(Submission sub) {
         int total = 0;
         for (int i = 0; i < questions.size(); i++) {
             Question q = questions.get(i);
@@ -114,7 +25,7 @@ public class Grader {
         return total;
     }
 
-    int maxScore() {
+    public int maxScore() {
         int max = 0;
         for (Question q : questions) {
             max += q.points();
@@ -133,7 +44,7 @@ public class Grader {
         return "F";
     }
 
-    String report(Submission sub) {
+    public String report(Submission sub) {
         int s = score(sub);
         int max = maxScore();
         double pct = max == 0 ? 0 : (s * 100.0 / max);
